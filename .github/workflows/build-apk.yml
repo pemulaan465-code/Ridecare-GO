@@ -14,7 +14,10 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Ekstrak ZIP
-        run: unzip -oq RideCare-AI-v2_2.zip -d _src
+        run: |
+          ZIP=$(ls RideCare-AI-v*.zip | sort -V | tail -n1)
+          echo "Memakai $ZIP"
+          unzip -oq "$ZIP" -d _src
       - name: Build APK
         run: |
           set -o pipefail
