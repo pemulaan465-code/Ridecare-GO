@@ -14,11 +14,16 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Ekstrak ZIP
-        run: |
-          ls -l
-          unzip -oq RideCare-AI-v2_2.zip -d _src
+        run: unzip -oq RideCare-AI-v2_2.zip -d _src
       - name: Build APK
-        run: cd _src && gradle assembleDebug
+        run: |
+          set -o pipefail
+          cd _src && gradle assembleDebug 2>&1 | tee ../log.txt
+      - name: Tampilkan error
+        if: failure()
+        run: |
+          { grep -E "^e: " log.txt; grep -A6 "What went wrong" log.txt; } | head -n 9 |
+          while IFS= read -r line; do echo "::error::$line"; done
       - uses: actions/upload-artifact@v4
         with:
           name: RideCare-AI-APK
